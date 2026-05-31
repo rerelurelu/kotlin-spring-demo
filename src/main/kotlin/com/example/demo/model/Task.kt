@@ -1,5 +1,6 @@
 package com.example.demo.model
 
+import com.example.demo.dto.TaskResponse
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
@@ -17,35 +18,46 @@ import java.time.OffsetDateTime
 
 @Entity
 @Table(name = "tasks")
-open class Task {
+class Task(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
-    open var id: Long = 0L
+    var id: Long = 0L,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "user_id", nullable = false)
-    open var user: User? = null
+    var user: User? = null,
 
     @Column(name = "title", nullable = false)
-    open var title: String = ""
+    var title: String = "",
 
     @Column(name = "description", length = Integer.MAX_VALUE)
-    open var description: String? = null
+    var description: String? = null,
 
     @Column(name = "due_date")
-    open var dueDate: LocalDate? = null
+    var dueDate: LocalDate? = null,
 
     @ColumnDefault("now()")
     @Column(name = "created_at", nullable = false)
-    open var createdAt: OffsetDateTime = OffsetDateTime.now()
+    var createdAt: OffsetDateTime = OffsetDateTime.now(),
 
     @ColumnDefault("now()")
     @Column(name = "updated_at", nullable = false)
-    open var updatedAt: OffsetDateTime = OffsetDateTime.now()
+    var updatedAt: OffsetDateTime = OffsetDateTime.now(),
 
     @ColumnDefault("'TODO'")
     @Column(name = "status", nullable = false, length = 20)
-    open var status: String = "TODO"
-}
+    var status: String = "TODO",
+)
+
+fun Task.toResponse() = TaskResponse(
+    id = id,
+    title = title,
+    description = description,
+    status = status,
+    dueDate = dueDate,
+    userId = user?.id ?: 0L,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
